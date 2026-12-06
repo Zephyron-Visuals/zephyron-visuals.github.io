@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zephyron — визуальный клиент для Minecraft 1.21.11</title>
+<meta name="description" content="Zephyron — клиентский визуальный мод для Minecraft 1.21.11 (Fabric): меню на Right Shift, HUD, эффекты и утилиты.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07050F;--card:rgba(255,255,255,.04);--line:rgba(167,139,250,.2);--v:#8B5CF6;--vl:#C4B5FD;--c:#22D3EE;--t:#F4F1FF;--d:#B3ABCB}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--t);font:400 16px/1.6 Inter,system-ui,sans-serif;overflow-x:hidden}
+canvas#wind{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.glow{position:fixed;z-index:0;pointer-events:none;border-radius:50%;filter:blur(110px);opacity:.45}
+.g1{width:560px;height:560px;background:#5B21B6;left:-160px;top:-120px}
+.g2{width:480px;height:480px;background:#0E7490;right:-140px;top:380px;opacity:.28}
+main,header,footer{position:relative;z-index:1}
+.w{max-width:1120px;margin:0 auto;padding:0 24px}
+a{color:var(--vl)}
+.px{font-family:Silkscreen,monospace;letter-spacing:.06em;text-transform:uppercase}
+header{position:sticky;top:0;z-index:5;backdrop-filter:blur(14px);background:rgba(7,5,15,.62);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:68px}
+.logo{display:flex;align-items:center;gap:12px;font:700 21px 'Space Grotesk',sans-serif;color:var(--t);text-decoration:none}
+.logo i{width:24px;height:24px;border-radius:50%;background:#000;box-shadow:0 0 0 2px var(--v),0 0 16px var(--v);display:block}
+.nav nav{display:flex;gap:28px}
+.nav nav a{color:var(--d);text-decoration:none;font-size:15px;font-weight:500}
+.nav nav a:hover{color:var(--t)}
+.hero{padding:104px 0 80px;text-align:center}
+.badges{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:28px}
+.badge{font-size:12px;padding:6px 14px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--vl)}
+h1{margin:0;font:700 clamp(56px,13vw,148px)/.95 'Space Grotesk',sans-serif;letter-spacing:-.04em;background:linear-gradient(180deg,#fff 15%,#A78BFA 60%,#22D3EE 120%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{max-width:640px;margin:26px auto 0;font-size:20px;color:var(--d)}
+.cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:40px}
+.btn{display:inline-block;padding:15px 30px;border-radius:12px;font-weight:600;text-decoration:none;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px)}
+.b1{background:var(--v);color:#fff;box-shadow:0 8px 32px rgba(139,92,246,.45)}
+.b1:hover{box-shadow:0 12px 40px rgba(139,92,246,.65)}
+.b2{border:1px solid var(--line);color:var(--t);background:var(--card)}
+section{padding:72px 0}
+.eyebrow{font-size:12px;color:var(--c);margin-bottom:10px}
+h2{margin:0 0 14px;font:700 clamp(32px,5vw,48px)/1.1 'Space Grotesk',sans-serif;letter-spacing:-.02em}
+.lead{color:var(--d);font-size:18px;max-width:600px;margin:0 0 44px}
+.demo{display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:28px;align-items:start}
+.panel{background:rgba(18,12,34,.82);border:1px solid var(--line);border-top:3px solid var(--v);border-radius:16px;padding:20px;backdrop-filter:blur(10px)}
+.ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;font-size:13px;color:var(--d)}
+.ph b{color:var(--vl);font:700 15px Silkscreen,monospace}
+.tabs{display:flex;gap:8px;margin-bottom:16px}
+.tab{flex:1;padding:9px 6px;border:0;border-radius:8px;background:#1D1730;color:var(--d);font:600 14px Inter,sans-serif;cursor:pointer}
+.tab[aria-selected=true]{background:var(--v);color:#fff}
+.tab:focus-visible,.sw:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sw{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 12px;background:#1D1730;border:0;border-radius:8px;color:var(--t);font:500 14px Inter,sans-serif;cursor:pointer;text-align:left}
+.sw:hover{background:#261E3D}
+.sw i{flex:none;width:34px;height:18px;border-radius:9px;background:#3A3250;position:relative;transition:background .2s}
+.sw i::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw[aria-checked=true] i{background:var(--v)}
+.sw[aria-checked=true] i::after{transform:translateX(16px)}
+.hint{margin:14px 0 0;font-size:13px;color:var(--d)}
+.scene{position:relative;aspect-ratio:16/10;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:linear-gradient(#150F33 0%,#2E2270 50%,#6A4BD0 74%);image-rendering:pixelated;font-size:13px}
+.ground{position:absolute;left:0;right:0;bottom:0;height:30%;background:repeating-linear-gradient(90deg,#2B5A3C 0 36px,#264E35 36px 72px);border-top:6px solid #4C9A63}
+.mob{position:absolute;left:62%;bottom:30%;width:46px;height:96px}
+.mob::before{content:"";position:absolute;left:3px;top:0;width:40px;height:40px;background:#4E9B50;box-shadow:inset 10px 14px 0 -4px #000,inset -10px 14px 0 -4px #000}
+.mob::after{content:"";position:absolute;left:8px;top:40px;width:30px;height:56px;background:#2F5FB0}
+.fx{position:absolute;left:62%;bottom:46%;width:46px;height:46px;display:none;pointer-events:none}
+.fx::before,.fx::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--vl);animation:ring 1.6s ease-out infinite}
+.fx::after{animation-delay:.8s;border-color:var(--c)}
+.crit{position:absolute;left:58%;bottom:60%;width:70px;height:70px;display:none;pointer-events:none;background:conic-gradient(from 0deg,transparent 0 10%,#fff 10% 12%,transparent 12% 35%,#fff 35% 37%,transparent 37% 60%,#fff 60% 62%,transparent 62% 85%,#fff 85% 87%,transparent 87%);border-radius:50%;animation:spin 3s linear infinite;opacity:.8}
+.me{position:absolute;left:20%;bottom:30%;width:34px;height:80px;background:#C2A07A;box-shadow:inset 0 -40px 0 #3F4DA8}
+.trail{position:absolute;left:8%;bottom:34%;width:12%;height:24px;display:none;background:radial-gradient(circle at 10% 50%,#C4B5FD 0 3px,transparent 4px),radial-gradient(circle at 35% 30%,#8B5CF6 0 3px,transparent 4px),radial-gradient(circle at 60% 70%,#C4B5FD 0 3px,transparent 4px),radial-gradient(circle at 85% 40%,#22D3EE 0 3px,transparent 4px);animation:fl 1.2s ease-in-out infinite alternate}
+.on-particles .fx,.on-crit .crit,.on-trail .trail{display:block}
+.h{position:absolute;background:rgba(14,10,26,.82);border-left:3px solid var(--v);padding:2px 9px;line-height:1.5;white-space:nowrap}
+.h em{font-style:normal;color:var(--d)}
+.hl{left:12px}
+.keys{position:absolute;left:12px;bottom:14px;display:grid;grid-template-columns:repeat(3,24px);gap:3px;text-align:center}
+.keys span{height:24px;line-height:24px;background:rgba(14,10,26,.85)}
+.keys .a{background:var(--v)}
+.arm{position:absolute;right:12px;top:30%;display:grid;gap:4px}
+.arm span{width:26px;height:26px;background:rgba(14,10,26,.85);border-left:3px solid var(--v)}
+.tg{position:absolute;left:55%;top:16%;width:150px;padding:8px 10px;background:rgba(14,10,26,.88);border-left:3px solid var(--v)}
+.tg div{height:7px;background:#2A2236;margin-top:7px}.tg div b{display:block;height:7px;width:70%;background:var(--v)}
+.sp{position:absolute;right:12px;bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.f{padding:30px;background:var(--card);border:1px solid var(--line);border-radius:18px;transition:transform .25s,border-color .25s,box-shadow .25s}
+.f:hover{transform:translateY(-5px);border-color:rgba(167,139,250,.55);box-shadow:0 18px 50px -20px rgba(139,92,246,.7)}
+.f svg{width:34px;height:34px;stroke:var(--vl);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;margin-bottom:18px}
+.f h3{margin:0 0 8px;font:700 20px 'Space Grotesk',sans-serif}
+.f p{margin:0;color:var(--d)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;counter-reset:s}
+.st{position:relative;padding:34px 28px 28px;border:1px solid var(--line);border-radius:18px;background:var(--card)}
+.st::before{counter-increment:s;content:counter(s);position:absolute;top:-18px;left:24px;width:36px;height:36px;border-radius:10px;background:var(--v);display:grid;place-items:center;font:700 16px Silkscreen,monospace}
+.st h3{margin:0 0 8px;font:700 19px 'Space Grotesk',sans-serif}.st p{margin:0;color:var(--d)}
+code{background:#1D1730;padding:2px 7px;border-radius:6px;font-size:14px;color:var(--vl)}
+.note{margin-top:34px;padding:20px 24px;border:1px dashed var(--line);border-radius:14px;color:var(--d)}
+footer{padding:44px 0 56px;border-top:1px solid var(--line);color:var(--d);font-size:14px;margin-top:40px}
+@keyframes ring{from{transform:scale(.4);opacity:.9}to{transform:scale(2);opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fl{to{transform:translate(-14px,-8px)}}
+@media(max-width:820px){.demo{grid-template-columns:1fr}.nav nav{display:none}.hero{padding-top:64px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<canvas id="wind" aria-hidden="true"></canvas>
+<div class="glow g1" aria-hidden="true"></div><div class="glow g2" aria-hidden="true"></div>
+
+<header><div class="w nav">
+<a class="logo" href="#top"><i></i>Zephyron</a>
+<nav><a href="#demo">Демо</a><a href="#features">Возможности</a><a href="#install">Установка</a></nav>
+</div></header>
+
+<main id="top">
+<div class="w hero">
+<div class="badges px"><span class="badge">Minecraft 1.21.11</span><span class="badge">Fabric</span><span class="badge">Только клиент</span></div>
+<h1>Zephyron</h1>
+<p class="sub">Тёмные визуалы для Minecraft: меню на Right Shift, чистый HUD, эффекты ударов и утилиты. Только картинка, геймплей не меняется.</p>
+<div class="cta"><a class="btn b1" href="#demo">Попробовать меню</a><a class="btn b2" href="#install">Установка</a></div>
+</div>
+
+<section id="demo"><div class="w">
+<div class="eyebrow px">Живое демо</div>
+<h2>Нажимай и смотри</h2>
+<p class="lead">Это схема меню мода. Переключатели работают: включай модули и смотри, как меняется картинка справа.</p>
+<div class="demo">
+<div class="panel">
+<div class="ph"><b>Zephyron</b><span>Right Shift · Esc</span></div>
+<div class="tabs" role="tablist" id="tabs"></div>
+<div class="cards" id="cards"></div>
+<p class="hint">В игре настройки сохраняются в <code>config/zephyron.properties</code>.</p>
+</div>
+<div class="scene" id="scene" role="img" aria-label="Схема игрового экрана с HUD">
+<div class="ground"></div><div class="me"></div><div class="trail"></div><div class="mob"></div><div class="fx"></div><div class="crit"></div>
+<div class="h hl" data-k="wm" style="top:12px;color:var(--vl);font-weight:600">Zephyron</div>
+<div class="h hl" data-k="fps" style="top:40px"><em>FPS:</em> <span id="fps">240</span></div>
+<div class="h hl" data-k="ping" style="top:68px"><em>Ping:</em> 32 ms</div>
+<div class="h hl" data-k="cps" style="top:96px"><em>CPS:</em> <span id="cps">7</span></div>
+<div class="h hl" data-k="xyz" style="top:124px"><em>XYZ:</em> 128 64 -302</div>
+<div class="keys" data-k="keys"><span></span><span class="a">W</span><span></span><span>A</span><span>S</span><span>D</span></div>
+<div class="arm" data-k="armor"><span></span><span></span><span></span><span></span></div>
+<div class="tg" data-k="target">Zombie<div><b></b></div></div>
+<div class="h sp" data-k="sprint" style="color:var(--c)">Sprint: toggled</div>
+</div>
+</div>
+</div></section>
+
+<section id="features"><div class="w">
+<div class="eyebrow px">Возможности</div>
+<h2>Всё, что нужно, и ничего лишнего</h2>
+<p class="lead">Каждый модуль включается отдельно. Мод работает на клиенте и не отправляет лишних пакетов.</p>
+<div class="grid">
+<div class="f"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 9h4M7 13h10"/></svg><h3>Меню на Right Shift</h3><p>Тёмная панель с вкладками и переключателями. Клавишу можно переназначить в настройках управления.</p></div>
+<div class="f"><svg viewBox="0 0 24 24"><path d="M4 6h10M4 12h16M4 18h12"/></svg><h3>HUD-модули</h3><p>FPS, ping, CPS, координаты, направление, броня, keystrokes и водяной знак.</p></div>
+<div class="f"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/></svg><h3>Таргет-HUD</h3><p>Имя и полоска здоровья существа, на которое ты смотришь.</p></div>
+<div class="f"><svg viewBox="0 0 24 24"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg><h3>Эффекты ударов</h3><p>Фиолетовые частицы при ударе и отдельный всплеск при критическом попадании.</p></div>
+<div class="f"><svg viewBox="0 0 24 24"><path d="M3 15c4-8 8 4 12-4s4-4 6-4M3 20c4-8 8 4 12-4"/></svg><h3>След из частиц</h3><p>Лёгкий магический шлейф за игроком. Включается и выключается в меню.</p></div>
+<div class="f"><svg viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg><h3>Toggle Sprint</h3><p>Автоматический бег при движении вперёд, без удержания клавиши.</p></div>
+</div></div></section>
+
+<section id="install"><div class="w">
+<div class="eyebrow px">Установка</div>
+<h2>Три шага до запуска</h2>
+<p class="lead">Нужны Java 21 и Minecraft 1.21.11.</p>
+<div class="steps">
+<div class="st"><h3>Fabric и Fabric API</h3><p>Установи Fabric Loader для Minecraft 1.21.11 и скачай Fabric API с Modrinth.</p></div>
+<div class="st"><h3>Положи jar в mods</h3><p>Файл <code>zephyron-1.0.0.jar</code> и Fabric API помести в папку <code>.minecraft/mods</code>.</p></div>
+<div class="st"><h3>Запусти игру</h3><p>Выбери профиль Fabric 1.21.11, зайди в мир и нажми <code>Right Shift</code>.</p></div>
+</div>
+<div class="note">Мод только меняет визуал: не трогает урон, дальность, скорость и серверные пакеты, а на сервер ставить ничего не нужно.</div>
+</div></section>
+</main>
+
+<footer><div class="w">Zephyron — клиентский визуальный мод. Проект не связан с Mojang и Microsoft.</div></footer>
+
+<script>
+(function(){
+var mods={Visuals:[['particles','Hit Particles',1],['crit','Crit Burst',1],['trail','Particle Trail',0]],
+HUD:[['wm','Watermark',1],['fps','FPS',1],['ping','Ping',1],['cps','CPS',1],['xyz','Coordinates',1],['keys','Keystrokes',1],['armor','Armor HUD',1],['target','Target HUD',1]],
+Utilities:[['sprint','Toggle Sprint',0]]};
+var s={},cur='Visuals',tabs=document.getElementById('tabs'),cards=document.getElementById('cards'),scene=document.getElementById('scene');
+Object.keys(mods).forEach(function(t){mods[t].forEach(function(m){s[m[0]]=!!m[2]})});
+function apply(){
+document.querySelectorAll('[data-k]').forEach(function(e){e.style.display=s[e.dataset.k]?'':'none'});
+['particles','crit','trail'].forEach(function(k){scene.classList.toggle('on-'+k,s[k])});
+}
+function draw(){
+tabs.innerHTML='';cards.innerHTML='';
+Object.keys(mods).forEach(function(t){
+var b=document.createElement('button');b.className='tab';b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',t===cur);b.textContent=t;
+b.onclick=function(){cur=t;draw()};tabs.appendChild(b)});
+mods[cur].forEach(function(m){
+var b=document.createElement('button');b.className='sw';b.type='button';b.setAttribute('role','switch');b.setAttribute('aria-checked',s[m[0]]);
+b.innerHTML='<span>'+m[1]+'</span><i></i>';
+b.onclick=function(){s[m[0]]=!s[m[0]];b.setAttribute('aria-checked',s[m[0]]);apply()};cards.appendChild(b)});
+apply();
+}
+draw();
+setInterval(function(){
+document.getElementById('fps').textContent=236+Math.floor(Math.random()*9);
+document.getElementById('cps').textContent=6+Math.floor(Math.random()*4);
+},800);
+
+var c=document.getElementById('wind'),x=c.getContext('2d'),W,H,L=[];
+function rs(){W=c.width=innerWidth;H=c.height=innerHeight}
+rs();addEventListener('resize',rs);
+function mk(){return{x:Math.random()*W,y:Math.random()*H,l:80+Math.random()*180,v:.6+Math.random()*1.6,a:.05+Math.random()*.16,h:Math.random()>.7?188:262}}
+for(var i=0;i<70;i++)L.push(mk());
+var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function f(){
+x.clearRect(0,0,W,H);
+L.forEach(function(p){
+var g=x.createLinearGradient(p.x,0,p.x+p.l,0);
+g.addColorStop(0,'hsla('+p.h+',90%,70%,0)');g.addColorStop(1,'hsla('+p.h+',90%,70%,'+p.a+')');
+x.strokeStyle=g;x.lineWidth=1.4;x.beginPath();x.moveTo(p.x,p.y);x.quadraticCurveTo(p.x+p.l/2,p.y+Math.sin(p.x/120)*14,p.x+p.l,p.y);x.stroke();
+if(!rm){p.x+=p.v;if(p.x>W){p.x=-p.l;p.y=Math.random()*H}}
+});
+if(!rm)requestAnimationFrame(f)}
+f();
+})();
+</script>
+</body>
+</html>
